@@ -1,93 +1,526 @@
-# Data-analysis-with-AI-Assignment-2
-The assignment is split into these parts; 
+# Household Power Consumption Forecasting
 
- 
+This repository contains a reproducible time-series forecasting pipeline for modelling and forecasting household electricity consumption.
 
-Download and prepare the UCI Individual Household Electric Power Consumption dataset, including parsing the timestamp, checking missing values, resampling if required, and producing initial time-series plots.
-Define the forecasting problem clearly, including the target variable, forecast horizon, train/test split, and evaluation metrics.
-Model and forecast household electricity demand with several benchmark models, including mean, naive, daily seasonal naive, weekly seasonal naive, and drift forecasts.
-Model and forecast household electricity demand with a SARIMAX model, using appropriate daily seasonality and selected exogenous variables where justified.
-Add other measured variables and time-based features in the modelling to check if these additional features improve the modelling.
-Model and forecast household electricity demand with a feature-based machine-learning model, such as XGBoost, LightGBM, Random Forest, or histogram gradient boosting.
-Model and forecast household electricity demand with a time-series foundation model, such as Chronos, TimesFM, or TimeGPT, and compare its performance against the simpler models.
-Evaluate all models using common accuracy metrics, forecast plots, error diagnostics, and comparison against the strongest benchmark model.
-Answer several questions about model performance, model complexity, data leakage, covariate availability, and whether the more complex models are justified.
-Write a 6–8 page report describing the dataset, preprocessing, modelling methods, evaluation design, results, limitations, and final model recommendation.
-Maintain and document the full analysis as a reproducible GitHub repository or Google Colab, including reusable source code, notebooks, outputs, and a runnable pipeline script.
- 
+The project uses the **UCI Individual Household Electric Power Consumption** dataset. The dataset contains one-minute measurements of electric power consumption from a single household over almost four years.
 
-Assignment Tasks: 
+The aim of this assignment is to compare simple benchmark models, a SARIMAX model, a feature-based machine-learning model, and a time-series foundation model.
 
-Part 1:
+## Project aim
 
-Retrieve the data:
-We will be using the publicly available data from here: https://archive.ics.uci.edu/static/public/235/individual+household+electric+power+consumption.zip
-The data are sampled every minute.
-You may need to bin the data up using e.g. Pandas, to hourly averages to make modelling more manageable.
-Make initial plots of the data and perform any exploratory data analysis (EDA).
-Identify what components there are in the time series. Is there and seasonal component?
-Perform all the time series analysis tasks to test for non-stationarity
+The aim of this assignment is to forecast short-term household electricity demand and evaluate whether more complex models improve on simple benchmark methods.
 
-Part 2:
+The main questions are:
 
-Define the forecasting problem clearly, including the target variable, forecast horizon, train/test split, and evaluation metrics
+1. How well do simple benchmark models forecast household electricity demand?
+2. Does a SARIMAX model improve on the benchmark forecasts?
+3. Do additional measured variables and time-based features improve forecast accuracy?
+4. Does a feature-based machine-learning model improve performance?
+5. Does a time-series foundation model such as Chronos, TimesFM, or TimeGPT provide additional benefit?
+6. Which model would be most suitable for practical household energy forecasting?
 
-Part 3:
+## Dataset
 
-Model with a range of benchmark models that have been discussed in lecture 1 of time series content.
-For example: Mean, Naive, Seasonal naive and Drift forecasts.
-Use a 24 hour forecast horizon.
+The dataset is the **Individual Household Electric Power Consumption** dataset from the UCI Machine Learning Repository.
 
-Part 4:
+The data contain one-minute measurements of household electricity consumption. All calendar timestamps are present, but some measurement values are missing.
 
-Define an autoregressive model: use SARIMA if you believe there to be a seasonal component (hint, use the statsmodel package).
-Assess the data for stationarity. Make stationary if needed.
-Find the best model parameters: p,d,q(P,D<Q) using the AIC likelihood method discussed in class. You must loop over all possible parameter combinations for p=[0,6], d=[0,2] and q=[0,6]
-Assess the model fit by inspecting the data-model residuals - i.e making another ACF plot on the model residuals and also inspecting the distribution of the residuals.
-Forecast the next 24 hours of the available data.
-Test model performance predictions using e.g. rmse.
-Add confidence intervals on forecasts 
+The original variables include:
 
-Part 5:
+```text
+Date
+Time
+Global_active_power
+Global_reactive_power
+Voltage
+Global_intensity
+Sub_metering_1
+Sub_metering_2
+Sub_metering_3
+```
 
-Add other measured variables and time-based features, including Global_reactive_power, Voltage, Global_intensity, in the modelling to check if these additional features improve the modelling.
-These features are included in the data set, but you will also need to define some additional ones from this data.
+The main target variable for this assignment is:
 
-Part 6:
+```text
+Global_active_power
+```
 
-Model the data and additional features data with a feature-based regression model.
-For example, such as XGBoost, LightGBM, Random Forest
-Use last 14 days as text period.
-Forecast the next 24 hours.
+This is the household global active power, measured in kilowatts.
 
-Part 7:
+## Forecasting task
 
-Model and forecast household electricity demand with a time-series foundation model, such as Chronos, TimesFM, or TimeGPT, and compare its performance against the simpler models. Note that some foundation models may require API calls. The models discussed in class are easiest to use here.
-Forecast the next 24 hours of the available data.
-Compute appropriate evaluation metrics
- 
-Part 8:
+The main forecasting task is:
 
-Evaluate all models using common accuracy metrics, forecast plots, error diagnostics, and comparison against the strongest benchmark model.
+```text
+Forecast household global active power over the next 24 hours.
+```
 
-Part 9:
+The original data are sampled every minute, but students may resample the data to hourly averages to make modelling more manageable.
 
-Answer these 6 questions about the analysis. The answers must be included in the report.
-Which benchmark model is strongest — naive, daily seasonal naive, weekly seasonal naive, or drift — and what does this tell you about the structure of appliance energy use?
-Does the SARIMAX model improve on the strongest seasonal benchmark? Discuss whether daily seasonality, autocorrelation, and exogenous variables are adequately captured.
-Does the XGBoost or feature-based model improve when lag, rolling-window, time-of-day, and other measured variables are added? Which feature groups appear most useful?
-Does the foundation model outperform the simpler benchmark, SARIMAX, and feature-based models? Is the improvement, if any, large enough to justify the extra complexity?
-Which variables would genuinely be known at the forecast origin? If you use future Global_reactive_power, Voltage, Global_intensity values from the test set, is this a true forecast or a conditional forecast?
-Based on accuracy, interpretability, uncertainty, computational cost, and ease of deployment, which model would you recommend for practical household electricity demand forecasting, and why?
+For hourly data, the 24-hour forecast horizon is:
 
-Part 10: 
+```python
+horizon = 24
+```
 
-Write an 6 to 8 page report describing the modelling, forecasts and inferences. This includes figures and references. References should be no more than 0.5 pages
-Include plots of all the model forecasts
-Include a table of the evaluation metrics used to compare the different models
-An essential element to scoring high marks in this assignment is a critical analysis of your work and results. You should not merely state your numerical results.
-Instead, make sure to discuss why the results are as they are based on your code and model. Think about the motivation behind your choices and how they may have affected the results.
-Comment on how the forecasts compare to the real data collected after the modelling/forecasted part.
-To convey this, construct a narrative of your analysis including images, plots and summary statistics.
-Discuss future improvements that could be made to this analysis. Cite papers where appropriate.
+The recommended test period is the final 28 days of the dataset:
 
+```python
+test_steps = 28 * 24
+```
+
+Students may optionally evaluate shorter or longer horizons, such as 6 hours, 24 hours, or 7 days.
+
+## Models
+
+The project should compare the following model classes.
+
+### 1. Benchmark models
+
+Include several simple benchmark forecasts:
+
+```text
+Mean forecast
+Naive forecast
+Daily seasonal naive forecast
+Weekly seasonal naive forecast
+Drift forecast
+```
+
+For hourly data:
+
+```text
+Daily seasonal naive: same hour yesterday, lag 24
+Weekly seasonal naive: same hour last week, lag 168
+```
+
+The seasonal naive forecasts are important because household electricity demand often follows daily and weekly routines.
+
+### 2. SARIMAX model
+
+Fit a SARIMAX model to the global active power series.
+
+For hourly data, a simple starting point is:
+
+```python
+order = (1, 0, 1)
+seasonal_order = (1, 1, 1, 24)
+```
+
+This captures short-term autocorrelation and daily seasonality.
+
+Students may fit:
+
+```text
+Target-only SARIMA/SARIMAX
+SARIMAX with exogenous variables
+```
+
+Possible exogenous variables include:
+
+```text
+Global_reactive_power
+Voltage
+Global_intensity
+```
+
+Students should think carefully before using the sub-metering variables as covariates, because these are components of household electricity use and may be too directly related to the target.
+
+### 3. Feature-based model
+
+Fit a feature-based machine-learning model such as:
+
+```text
+XGBoost
+LightGBM
+Random Forest
+HistGradientBoostingRegressor
+```
+
+The feature table should include:
+
+```text
+Lagged global active power
+Rolling means
+Rolling standard deviations
+Hour-of-day features
+Day-of-week features
+Weekend indicator
+Month features
+Additional measured electrical variables
+```
+
+Students should ensure that lagged and rolling features use only past observations.
+
+### 4. Foundation model
+
+Fit a time-series foundation model such as:
+
+```text
+Chronos
+TimesFM
+TimeGPT
+```
+
+The foundation model may be used as:
+
+```text
+Target-only forecasting model
+Covariate-informed forecasting model, if supported
+Zero-shot model
+Fine-tuned or adapted model, if appropriate
+```
+
+Students should clearly explain how the foundation model is being used and whether it has access to covariates.
+
+## Feature sources
+
+The project uses three main types of features.
+
+### Original measured variables
+
+These come directly from the dataset:
+
+```text
+Global_active_power
+Global_reactive_power
+Voltage
+Global_intensity
+Sub_metering_1
+Sub_metering_2
+Sub_metering_3
+```
+
+### Time-based features
+
+These are created from the timestamp:
+
+```text
+hour
+dayofweek
+month
+is_weekend
+hour_sin
+hour_cos
+dow_sin
+dow_cos
+month_sin
+month_cos
+```
+
+Example:
+
+```python
+data["hour"] = data.index.hour
+data["dayofweek"] = data.index.dayofweek
+data["month"] = data.index.month
+data["is_weekend"] = (data["dayofweek"] >= 5).astype(int)
+
+data["hour_sin"] = np.sin(2 * np.pi * data["hour"] / 24)
+data["hour_cos"] = np.cos(2 * np.pi * data["hour"] / 24)
+
+data["dow_sin"] = np.sin(2 * np.pi * data["dayofweek"] / 7)
+data["dow_cos"] = np.cos(2 * np.pi * data["dayofweek"] / 7)
+```
+
+### Lag and rolling features
+
+These are created from the target variable, `Global_active_power`.
+
+For hourly data:
+
+```python
+data["lag_1"] = data["Global_active_power"].shift(1)
+data["lag_24"] = data["Global_active_power"].shift(24)
+data["lag_168"] = data["Global_active_power"].shift(168)
+
+data["roll_mean_24"] = data["Global_active_power"].shift(1).rolling(24).mean()
+data["roll_std_24"] = data["Global_active_power"].shift(1).rolling(24).std()
+```
+
+The `.shift(1)` is important because it prevents the model from using the current or future value of the target variable.
+
+## Repository structure
+
+A suggested structure is:
+
+```text
+household-power-forecasting/
+│
+├── README.md
+├── requirements.txt
+├── environment.yml
+├── .gitignore
+│
+├── data/
+│   ├── raw/
+│   ├── interim/
+│   └── processed/
+│
+├── notebooks/
+│   ├── 01_data_download_and_cleaning.ipynb
+│   ├── 02_exploratory_analysis.ipynb
+│   ├── 03_benchmark_models.ipynb
+│   ├── 04_sarimax_models.ipynb
+│   ├── 05_feature_based_models.ipynb
+│   ├── 06_foundation_model.ipynb
+│   └── 07_model_comparison.ipynb
+│
+├── src/
+│   └── household_power/
+│       ├── __init__.py
+│       ├── config.py
+│       ├── pipeline.py
+│       ├── data.py
+│       ├── features.py
+│       ├── evaluation.py
+│       ├── plotting.py
+│       └── models/
+│           ├── __init__.py
+│           ├── benchmarks.py
+│           ├── sarimax.py
+│           ├── feature_models.py
+│           └── foundation.py
+│
+├── scripts/
+│   ├── download_data.py
+│   ├── make_features.py
+│   ├── run_pipeline.py
+│   └── evaluate_models.py
+│
+├── outputs/
+│   ├── figures/
+│   ├── forecasts/
+│   ├── metrics/
+│   └── model_objects/
+│
+└── tests/
+    ├── test_features.py
+    ├── test_evaluation.py
+    └── test_benchmarks.py
+```
+
+Do not commit large raw data files to GitHub. The pipeline should be able to download or recreate the processed dataset.
+
+## Installation
+
+Create a Python environment.
+
+Using `venv`:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+On Windows:
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+Install the required packages:
+
+```bash
+pip install -r requirements.txt
+```
+
+A minimal `requirements.txt` should include:
+
+```text
+numpy
+pandas
+matplotlib
+scikit-learn
+statsmodels
+```
+
+If using XGBoost:
+
+```text
+xgboost
+```
+
+If using TimeGPT:
+
+```text
+nixtla
+```
+
+If using Chronos or TimesFM, additional packages such as `torch`, `transformers`, or model-specific dependencies may be required.
+
+## Running the pipeline
+
+The full analysis should be reproducible from the command line.
+
+The main pipeline entry point should be:
+
+```bash
+python scripts/run_pipeline.py
+```
+
+The pipeline should:
+
+1. Download or load the dataset.
+2. Parse the timestamp from the `Date` and `Time` columns.
+3. Handle missing values.
+4. Resample the one-minute data to hourly averages.
+5. Create time, lag, rolling, and measured-variable features.
+6. Split the data into training and test sets.
+7. Fit benchmark models.
+8. Fit the SARIMAX model.
+9. Fit the feature-based model.
+10. Fit or call the foundation model.
+11. Evaluate all forecasts.
+12. Save forecasts, metrics, and plots.
+
+## Outputs
+
+The pipeline should save forecasts to:
+
+```text
+outputs/forecasts/all_forecasts.csv
+```
+
+This file should contain the actual values and model forecasts:
+
+```text
+actual
+mean
+naive
+seasonal_naive_daily
+seasonal_naive_weekly
+drift
+sarimax
+feature_model
+foundation_model
+```
+
+The pipeline should save model comparison metrics to:
+
+```text
+outputs/metrics/model_comparison.csv
+```
+
+This file should contain:
+
+```text
+model
+MAE
+RMSE
+MASE
+Bias
+```
+
+The pipeline should save figures to:
+
+```text
+outputs/figures/
+```
+
+Suggested figures include:
+
+```text
+forecast_comparison.png
+error_diagnostics.png
+residual_acf.png
+feature_importance.png
+```
+
+## Evaluation metrics
+
+All models should be evaluated on the same test period.
+
+Required metrics:
+
+```text
+MAE
+RMSE
+MASE
+Bias
+```
+
+Students should compare all models against the strongest benchmark, not just against each other.
+
+## Data leakage
+
+Students must avoid data leakage.
+
+Examples of leakage include:
+
+```text
+Using future values of Global_active_power in lag or rolling features
+Creating rolling features without shifting the target first
+Scaling the full dataset before the train-test split
+Using future covariates without discussing forecast realism
+Choosing the final model based only on test-set performance
+```
+
+Important point:
+
+```text
+Future time-of-day and day-of-week variables are known in advance. Future measured electrical variables may not be known in a real operational forecast. If realised future values are used from the test set, the result should be described as a conditional forecast.
+```
+
+## Questions to answer
+
+The analysis should answer the following questions:
+
+1. Which benchmark model is strongest, and what does this reveal about household electricity demand?
+2. Does SARIMAX improve on the strongest benchmark?
+3. Does the feature-based model improve when lag, rolling, time, and measured electrical variables are added?
+4. Does the foundation model outperform the simpler models?
+5. Which covariates would genuinely be known at the forecast origin?
+6. Which model would you recommend for practical household power forecasting, and why?
+
+## Tests
+
+The repository should include simple tests for important functions.
+
+Examples:
+
+```text
+test that forecast lengths match the test period
+test that MASE is zero for a perfect forecast
+test that lag features do not use future target values
+test that the processed dataset has no missing target values
+```
+
+Run tests using:
+
+```bash
+pytest
+```
+
+## Good practice
+
+Students should follow these principles:
+
+```text
+Use clear function names.
+Keep reusable code in src/.
+Keep notebooks for exploration and explanation.
+Keep scripts small and focused.
+Do not commit large raw data files.
+Make the pipeline reproducible from a fresh clone.
+Set random seeds where relevant.
+Compare every advanced model against simple benchmarks.
+Explain whether covariates are known at the forecast origin.
+Document any modelling assumptions.
+```
+
+## Expected submission
+
+The submitted repository should include:
+
+```text
+README.md
+requirements.txt or environment.yml
+source code in src/
+pipeline script in scripts/
+notebooks showing exploration and results
+generated metrics and figures
+```
+
+The repository should run from a fresh clone using the instructions in this README.
